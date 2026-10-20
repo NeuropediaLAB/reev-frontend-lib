@@ -3,6 +3,7 @@ import { computed } from 'vue'
 
 import { SeqvarInfoResult } from '../../api/annonars/types'
 import { type Seqvar } from '../../lib/genomicVars'
+import { urlConfig } from '../../lib/urlConfig'
 import DocsLink from '../DocsLink/DocsLink.vue'
 
 /** This component's props. */
@@ -116,20 +117,27 @@ const franklinLinkout = computed<string>(() => {
   )}-${pos}-${del}-${ins}-${urlRelease}`
 })
 
-const jumpToLocus = async () => {
+/** Open the variant locus in JBrowse 2 by passing a session spec in the URL. */
+const jumpToLocus = () => {
   const chrPrefixed = props.seqvar?.chrom.startsWith('chr')
     ? props.seqvar?.chrom
     : `chr${props.seqvar?.chrom}`
-  // NB: we allow the call to fetch here as it goes to local IGV.
-  await fetch(
-    `http://127.0.0.1:60151/goto?locus=${chrPrefixed}:${props.seqvar?.pos}-${
-      (props.seqvar?.pos ?? 0) + (props.seqvar?.del?.length ?? 0)
-    }`
-  ).catch((e) => {
-    const msg = "Couldn't connect to IGV. Please make sure IGV is running and try again."
-    alert(msg)
-    console.error(msg, e)
-  })
+  const assembly = props.seqvar?.genomeBuild === 'grch38' ? 'hg38' : 'hg19'
+  const start = props.seqvar?.pos ?? 0
+  const end = start + (props.seqvar?.del?.length ?? 1)
+  const spec = {
+    name: 'REEV',
+    views: [
+      {
+        type: 'LinearGenomeView',
+        loc: `${chrPrefixed}:${start}..${end}`,
+        assembly,
+        tracks: [`${assembly}-refseq`]
+      }
+    ]
+  }
+  const baseUrl = urlConfig.baseUrlJbrowse ?? 'https://jbrowse.neuropedialab.org'
+  window.open(`${baseUrl}/?session=spec-${encodeURIComponent(JSON.stringify(spec))}`, '_blank')
 }
 
 interface Linkout {
@@ -200,7 +208,7 @@ const resources = computed<Linkout[]>(() => {
       </v-card-text>
 
       <v-card-actions>
-        <v-btn prepend-icon="mdi-launch" @click.prevent="jumpToLocus()"> Jump in Local IGV </v-btn>
+        <v-btn prepend-icon="mdi-launch" @click.prevent="jumpToLocus()"> Jump in JBrowse </v-btn>
       </v-card-actions>
     </v-card>
   </template>

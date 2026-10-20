@@ -78,7 +78,7 @@ export class AnnonarsClient {
    * @param hgncId
    * @returns
    */
-  async fetchGeneClinvarInfo(hgncId: string): Promise<ClinvarPerGeneRecord> {
+  async fetchGeneClinvarInfo(hgncId: string): Promise<ClinvarPerGeneRecord | null> {
     const response = await fetch(`${this.apiBaseUrl}/genes/clinvar?hgnc_id=${hgncId}`, {
       method: 'GET'
     })
@@ -87,9 +87,14 @@ export class AnnonarsClient {
     }
     const responseJson = await response.json()
     if (responseJson?.genes && responseJson?.genes[hgncId]) {
-      return ClinvarPerGeneRecord.fromJson(responseJson.genes[hgncId])
+      try {
+        return ClinvarPerGeneRecord.fromJson(responseJson.genes[hgncId])
+      } catch (e) {
+        console.warn(`failed to parse gene clinvar info for HGNC ID: ${hgncId}`, e)
+        return null
+      }
     } else {
-      throw new Error(`failed to fetch gene clinvar info for HGNC ID: ${hgncId}`)
+      return null
     }
   }
 

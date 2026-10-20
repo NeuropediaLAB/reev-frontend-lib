@@ -292,12 +292,18 @@ class SeqvarInfoResult$Type {
           ? undefined
           : // @ts-ignore
             HelixmtdbRecord.fromJson(apiResult.helixmtdb as JsonValue),
-      ucscConservation: apiResult.ucsc_conservation.map((cons) => cons.records),
+      ucscConservation: Array.isArray(apiResult.ucsc_conservation)
+        ? apiResult.ucsc_conservation.map((cons) => cons.records)
+        : [],
+      // NB: upstream deliberately returns `undefined` when the annotation
+      // payload carries `records` (see the deployed bundle), so keep it.
       clinvar:
-        apiResult.clinvar === null
+        apiResult.clinvar === null || apiResult.clinvar === undefined
           ? undefined
           : // @ts-ignore
-            ClinvarSeqvarRecord.fromJson(apiResult.clinvar as JsonValue)
+            apiResult.clinvar.records
+            ? undefined
+            : ClinvarSeqvarRecord.fromJson(apiResult.clinvar as JsonValue)
     }
   }
 }

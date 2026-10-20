@@ -74,6 +74,15 @@ export interface SpdiResult$Api {
 class SpdiResult$Type {
   /** Create new `SpdiResult` from JSON. */
   fromJson(json: SpdiResult$Api): SpdiResult {
+    // The dotty deployment behind NeuropediaLAB returns the SPDI payload wrapped
+    // in an object with a single `spdi` key and no success/message fields.
+    if (json.spdi) {
+      return {
+        success: true,
+        value: Spdi.fromJson(json.spdi),
+        message: undefined
+      }
+    }
     return {
       success: json.success,
       value: json.value ? Spdi.fromJson(json.value) : undefined,

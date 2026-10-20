@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 
 import { type Strucvar } from '../../lib/genomicVars'
+import { urlConfig } from '../../lib/urlConfig'
 import DocsLink from '../DocsLink/DocsLink.vue'
 
 /** The component's props. */
@@ -76,18 +77,25 @@ const franklinLinkout = computed((): string => {
   return `https://franklin.genoox.com/clinical-db/variant/sv/chr${chrom}-${start}-${stop}-${svType}-${urlRelease}`
 })
 
-const jumpToLocus = async () => {
+/** Open the structvar locus in JBrowse 2 by passing a session spec in the URL. */
+const jumpToLocus = () => {
   const chrPrefixed = props.strucvar?.chrom.startsWith('chr')
     ? props.strucvar?.chrom
     : `chr${props.strucvar?.chrom}`
-  // NB: we allow the call to fetch here as it goes to local IGV.
-  await fetch(
-    `http://127.0.0.1:60151/goto?locus=${chrPrefixed}:${props.strucvar?.start}-${props.strucvar?.stop}`
-  ).catch((e) => {
-    const msg = "Couldn't connect to IGV. Please make sure IGV is running and try again."
-    alert(msg)
-    console.error(msg, e)
-  })
+  const assembly = props.strucvar?.genomeBuild === 'grch38' ? 'hg38' : 'hg19'
+  const spec = {
+    name: 'REEV',
+    views: [
+      {
+        type: 'LinearGenomeView',
+        loc: `${chrPrefixed}:${props.strucvar?.start}..${props.strucvar?.stop}`,
+        assembly,
+        tracks: [`${assembly}-refseq`]
+      }
+    ]
+  }
+  const baseUrl = urlConfig.baseUrlJbrowse ?? 'https://jbrowse.neuropedialab.org'
+  window.open(`${baseUrl}/?session=spec-${encodeURIComponent(JSON.stringify(spec))}`, '_blank')
 }
 
 interface Linkout {
@@ -152,7 +160,7 @@ const resources = computed<Linkout[]>(() => {
     </v-card-text>
 
     <v-card-actions>
-      <v-btn prepend-icon="mdi-launch" @click.prevent="jumpToLocus()"> Jump in Local IGV </v-btn>
+      <v-btn prepend-icon="mdi-launch" @click.prevent="jumpToLocus()"> Jump in JBrowse </v-btn>
     </v-card-actions>
   </v-card>
 </template>

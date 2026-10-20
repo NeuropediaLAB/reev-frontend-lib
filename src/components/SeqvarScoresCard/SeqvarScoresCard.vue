@@ -121,8 +121,26 @@ const decodeMultiDbnsfp = (s: string): number | null => {
   }
 }
 
+/**
+ * Decode a dbNSFP score, falling back to the CADD annotation payload when
+ * dbNSFP does not carry the value (neuropedialab CADD service does).
+ */
+const decodeWithCaddFallback = (
+  dbnsfpValue: unknown,
+  caddValue: unknown
+): number | null => {
+  const decoded = decodeMultiDbnsfp(dbnsfpValue as string)
+  if (decoded !== null) {
+    return decoded
+  } else if (caddValue !== null && caddValue !== undefined) {
+    return typeof caddValue === 'number' ? caddValue : Number.parseFloat(`${caddValue}`)
+  } else {
+    return null
+  }
+}
+
 const siftScore = computed((): number | null =>
-  decodeMultiDbnsfp(props.varAnnos?.dbnsfp?.SIFT_score as string)
+  decodeWithCaddFallback(props.varAnnos?.dbnsfp?.SIFT_score, props.varAnnos?.cadd?.SIFTval)
 )
 
 const translatedSiftScore = computed((): number | null => {
@@ -150,6 +168,8 @@ const translatedFathmmScore = computed((): number | null => {
 const gerpScore = computed((): number | null => {
   if (props.varAnnos?.dbnsfp && 'GERP++_RS' in props.varAnnos.dbnsfp) {
     return props.varAnnos.dbnsfp['GERP++_RS'] as number
+  } else if (props.varAnnos?.cadd?.GerpS !== null && props.varAnnos?.cadd?.GerpS !== undefined) {
+    return props.varAnnos.cadd.GerpS as number
   } else {
     return null
   }
@@ -164,7 +184,10 @@ const revelScore = computed((): number | null =>
 )
 
 const polyphenScore = computed((): number | null =>
-  decodeMultiDbnsfp(props.varAnnos?.dbnsfp?.Polyphen2_HVAR_score as string)
+  decodeWithCaddFallback(
+    props.varAnnos?.dbnsfp?.Polyphen2_HVAR_score,
+    props.varAnnos?.cadd?.PolyPhenVal
+  )
 )
 </script>
 

@@ -266,24 +266,24 @@ watch(
               #{{ idx + 1 }}
               &middot;
               <a
-                :href="`https://pubmed.ncbi.nlm.nih.gov/${pubtatorStore.searchResults[pmid]?.abstract.pmid}/`"
+                :href="`https://pubmed.ncbi.nlm.nih.gov/${pubtatorStore.searchResults[pmid]?.abstract?.pmid}/`"
                 target="_blank"
               >
-                {{ pubtatorStore.searchResults[pmid]?.abstract.pmid }}
+                {{ pubtatorStore.searchResults[pmid]?.abstract?.pmid }}
                 <small><v-icon>mdi-launch</v-icon></small>
               </a>
               &middot;
-              {{ pubtatorStore.searchResults[pmid]?.abstract.journal }}
+              {{ pubtatorStore.searchResults[pmid]?.abstract?.journal }}
               &middot;
               {{
-                DateTime.fromISO(pubtatorStore.searchResults[pmid]?.abstract.date).toFormat(
+                DateTime.fromISO(pubtatorStore.searchResults[pmid]?.abstract?.date).toFormat(
                   'yyyy/MM/dd'
                 )
               }}
             </span>
 
             <div
-              v-for="passage in pubtatorStore.searchResults[pmid]?.abstract.passages"
+              v-for="passage in pubtatorStore.searchResults[pmid]?.abstract?.passages"
               :key="passage.offset"
             >
               <div v-if="passage.infons.type === 'title'">

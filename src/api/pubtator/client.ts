@@ -58,9 +58,23 @@ export class PubtatorClient {
         abstract: undefined
       }
     }
+    // The PubTator 3 `export/biocjson` endpoint may return one JSON object per
+    // line or a single object with a `PubTator3` array of documents. Flatten
+    // both shapes before zipping them with the search results.
+    const exportDataRecords: any[] = []
     for (const exportDataLine of exportDataLines) {
-      if (exportDataLine) {
-        const exportDataRecord = JSON.parse(exportDataLine)
+      if (!exportDataLine) {
+        continue
+      }
+      const exportDataRecord = JSON.parse(exportDataLine)
+      if (exportDataRecord?.PubTator3 && Array.isArray(exportDataRecord.PubTator3)) {
+        exportDataRecords.push(...exportDataRecord.PubTator3)
+      } else {
+        exportDataRecords.push(exportDataRecord)
+      }
+    }
+    for (const exportDataRecord of exportDataRecords) {
+      if (exportDataRecord && searchResults[exportDataRecord.pmid]) {
         searchResults[exportDataRecord.pmid].abstract = exportDataRecord
       }
     }
