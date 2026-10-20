@@ -26,6 +26,9 @@ export interface UrlConfig {
   baseUrlVariantValidator?: string
   /** Base URL to the pubtator backend proxy. */
   baseUrlPubtator?: string
+  /** Base URL to a JBrowse 2 instance for the "jump to locus" links. Defaults
+   * to the NeuropediaLAB deployment when unset. */
+  baseUrlJbrowse?: string
 }
 
 /**

@@ -293,9 +293,11 @@ class SeqvarInfoResult$Type {
           ? undefined
           : // @ts-ignore
             HelixmtdbRecord.fromJson(apiResult.helixmtdb as JsonValue),
-      ucscConservation: apiResult.ucsc_conservation.map((cons) => cons.records),
+      ucscConservation: Array.isArray(apiResult.ucsc_conservation)
+        ? apiResult.ucsc_conservation.map((cons) => cons.records)
+        : [],
       clinvar:
-        apiResult.clinvar === null
+        apiResult.clinvar === null || apiResult.clinvar === undefined
           ? undefined
           : // @ts-ignore
             ExtractedVcvRecordList.fromJson(apiResult.clinvar as JsonValue)

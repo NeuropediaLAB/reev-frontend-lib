@@ -102,7 +102,7 @@ export class AnnonarsClient {
    * @throws StatusCodeNotOk if the request fails.
    * @throws InvalidResponseContent if the response is not valid JSON.
    */
-  async fetchGeneClinvarInfo(hgncId: string): Promise<ClinvarPerGeneRecord> {
+  async fetchGeneClinvarInfo(hgncId: string): Promise<ClinvarPerGeneRecord | null> {
     const response = await fetch(`${this.apiBaseUrl}/genes/clinvar?hgnc_id=${hgncId}`, {
       method: 'GET'
     })
@@ -114,10 +114,11 @@ export class AnnonarsClient {
       try {
         return ClinvarPerGeneRecord.fromJson(responseJson.genes[hgncId])
       } catch (e) {
-        throw new InvalidResponseContent(`failed to parse gene clinvar info response: ${e}`)
+        console.warn(`failed to parse gene clinvar info for HGNC ID: ${hgncId}`, e)
+        return null
       }
     } else {
-      throw new InvalidResponseContent(`failed to fetch gene clinvar info for HGNC ID: ${hgncId}`)
+      return null
     }
   }
 
