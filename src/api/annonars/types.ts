@@ -244,7 +244,7 @@ export interface SeqvarInfoResult$Api {
   ucsc_conservation: {
     records: UcscConservationRecord[]
   }[]
-  clinvar: null
+  clinvar: JsonValue | null
 }
 
 /**
