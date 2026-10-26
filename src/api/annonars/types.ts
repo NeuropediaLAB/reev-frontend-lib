@@ -1,6 +1,10 @@
 import type { JsonValue } from '@protobuf-ts/runtime'
 
-import { Record as ClinvarSeqvarRecord } from '../../pbs/annonars/clinvar/minimal'
+import {
+  ClinicalSignificance,
+  ReviewStatus,
+  Record as ClinvarSeqvarRecord
+} from '../../pbs/annonars/clinvar/minimal'
 import { ResponseRecord as ClinvarStrucvarResponseRecord } from '../../pbs/annonars/clinvar/sv'
 import { Record as UcscConservationRecord } from '../../pbs/annonars/cons/base'
 import { Record as DbsnpRecord } from '../../pbs/annonars/dbsnp/base'
@@ -243,7 +247,7 @@ export interface SeqvarInfoResult$Api {
   ucsc_conservation: {
     records: UcscConservationRecord[]
   }[]
-  clinvar: null
+  clinvar: JsonValue | null
 }
 
 /**
@@ -265,6 +269,186 @@ export interface SeqvarInfoResult {
 /**
  * Helper to convert
  */
+
+/** Severity order used to pick the leading ClinVar assertion. */
+const CLINVAR_SIGNIFICANCE_ORDER: { [key in ClinicalSignificance]: number } = {
+  [ClinicalSignificance.CLINICAL_SIGNIFICANCE_PATHOGENIC]: 0,
+  [ClinicalSignificance.CLINICAL_SIGNIFICANCE_LIKELY_PATHOGENIC]: 1,
+  [ClinicalSignificance.CLINICAL_SIGNIFICANCE_UNCERTAIN_SIGNIFICANCE]: 2,
+  [ClinicalSignificance.CLINICAL_SIGNIFICANCE_LIKELY_BENIGN]: 3,
+  [ClinicalSignificance.CLINICAL_SIGNIFICANCE_BENIGN]: 4,
+  [ClinicalSignificance.CLINICAL_SIGNIFICANCE_UNKNOWN]: 5
+}
+
+/** Map a ClinVar classification string onto the card's enum. */
+function clinvarSignificanceFromString(value: unknown): ClinicalSignificance {
+  const text = String(value ?? '')
+    .toLowerCase()
+    .trim()
+  switch (text) {
+    case 'pathogenic':
+      return ClinicalSignificance.CLINICAL_SIGNIFICANCE_PATHOGENIC
+    case 'likely pathogenic':
+      return ClinicalSignificance.CLINICAL_SIGNIFICANCE_LIKELY_PATHOGENIC
+    case 'uncertain significance':
+    case 'uncertain_significance':
+      return ClinicalSignificance.CLINICAL_SIGNIFICANCE_UNCERTAIN_SIGNIFICANCE
+    case 'likely benign':
+      return ClinicalSignificance.CLINICAL_SIGNIFICANCE_LIKELY_BENIGN
+    case 'benign':
+      return ClinicalSignificance.CLINICAL_SIGNIFICANCE_BENIGN
+    default:
+      return ClinicalSignificance.CLINICAL_SIGNIFICANCE_UNKNOWN
+  }
+}
+
+/** Map an annonars aggregate germline review status onto the card's enum. */
+function clinvarReviewStatusFromString(value: unknown): ReviewStatus {
+  const text = String(value ?? '')
+    .toUpperCase()
+    .replace(/^AGGREGATE_GERMLINE_REVIEW_STATUS_/, '')
+  switch (text) {
+    case 'PRACTICE_GUIDELINE':
+      return ReviewStatus.REVIEW_STATUS_PRACTICE_GUIDELINE
+    case 'REVIEWED_BY_EXPERT_PANEL':
+      return ReviewStatus.REVIEW_STATUS_REVIEWED_BY_EXPERT_PANEL
+    case 'CRITERIA_PROVIDED_MULTIPLE_SUBMITTERS_NO_CONFLICTS':
+      return ReviewStatus.REVIEW_STATUS_CRITERIA_PROVIDED_MULTIPLE_SUBMITTERS_NO_CONFLICTS
+    case 'CRITERIA_PROVIDED_CONFLICTING_CLASSIFICATIONS':
+      return ReviewStatus.REVIEW_STATUS_CRITERIA_PROVIDED_CONFLICTING_INTERPRETATIONS
+    case 'CRITERIA_PROVIDED_SINGLE_SUBMITTER':
+      return ReviewStatus.REVIEW_STATUS_CRITERIA_PROVIDED_SINGLE_SUBMITTER
+    case 'NO_ASSERTION_CRITERIA_PROVIDED':
+      return ReviewStatus.REVIEW_STATUS_NO_ASSERTION_CRITERIA_PROVIDED
+    case 'NO_CLASSIFICATIONS_FROM_UNFLAGGED_RECORDS':
+      return ReviewStatus.REVIEW_STATUS_NO_CLASSIFICATIONS_FROM_UNFLAGGED_RECORDS
+    case 'NO_CLASSIFICATION_PROVIDED':
+      return ReviewStatus.REVIEW_STATUS_NO_ASSERTION_PROVIDED
+    default:
+      return ReviewStatus.REVIEW_STATUS_PRACTICE_UNKNOWN
+  }
+}
+
+/** Payload of one `ExtractedVcvRecord` as serialised by annonars. */
+interface ClinvarApiRecord {
+  accession?: { accession?: string; version?: number }
+  name?: string
+  rcvs?: {
+    accession?: { accession?: string; version?: number }
+    title?: string
+    classifications?: {
+      germlineClassification?: {
+        reviewStatus?: string
+        description?: { value?: string }
+      }
+    }
+  }[]
+  classifications?: {
+    germlineClassification?: { reviewStatus?: string; description?: string }
+  }
+  sequenceLocation?: {
+    chr?: number | string
+    start?: number
+    stop?: number
+    positionVcf?: number
+    referenceAllele?: string
+    alternateAllele?: string
+    referenceAlleleVcf?: string
+    alternateAlleleVcf?: string
+  }
+}
+
+/** Turn an annonars `CHROMOSOME_*` enum value into a plain chromosome name. */
+function clinvarChromosome(value: number | string | undefined): string {
+  if (typeof value === 'number') {
+    return value === 23 ? 'X' : value === 24 ? 'Y' : value === 25 ? 'MT' : String(value)
+  }
+  return String(value ?? '').replace(/^CHROMOSOME_/, '')
+}
+
+/**
+ * Convert the annonars ClinVar annotation payload into the card's record.
+ *
+ * Returns `undefined` when there is no usable ClinVar data for the variant.
+ */
+function clinvarSeqvarFromApi(payload: JsonValue | null): ClinvarSeqvarRecord | undefined {
+  const records = (payload as { records?: ClinvarApiRecord[] } | null)?.records
+  if (!Array.isArray(records) || records.length === 0) {
+    return undefined
+  }
+  const record = records[0]
+  const vcv = record.accession?.accession ?? ''
+  if (!vcv) {
+    return undefined
+  }
+  const location = record.sequenceLocation ?? {}
+  const aggregate = record.classifications?.germlineClassification
+
+  // annonars returns one record per VCV of the variant; the card shows a single
+  // header plus one row per reference assertion, so merge all of them and let
+  // the strongest classification win the header.
+  let referenceAssertions = records.flatMap((one) => {
+    const agg = one.classifications?.germlineClassification
+    const rows = (one.rcvs ?? []).map((rcv) => ({
+      rcv: rcv.accession?.accession ?? '',
+      title: rcv.title ?? '',
+      clinicalSignificance: clinvarSignificanceFromString(
+        rcv.classifications?.germlineClassification?.description?.value ?? agg?.description
+      ),
+      significanceText: String(
+        rcv.classifications?.germlineClassification?.description?.value ?? agg?.description ?? ''
+      ),
+      reviewStatus: clinvarReviewStatusFromString(
+        rcv.classifications?.germlineClassification?.reviewStatus ?? agg?.reviewStatus
+      )
+    }))
+    if (rows.length === 0) {
+      rows.push({
+        rcv: '',
+        title: one.name ?? '',
+        clinicalSignificance: clinvarSignificanceFromString(agg?.description),
+        significanceText: String(agg?.description ?? ''),
+        reviewStatus: clinvarReviewStatusFromString(agg?.reviewStatus)
+      })
+    }
+    return rows
+  })
+  if (referenceAssertions.length === 0) {
+    referenceAssertions = [
+      {
+        rcv: '',
+        title: record.name ?? '',
+        clinicalSignificance: clinvarSignificanceFromString(aggregate?.description),
+        significanceText: String(aggregate?.description ?? ''),
+        reviewStatus: clinvarReviewStatusFromString(aggregate?.reviewStatus)
+      }
+    ]
+  }
+  referenceAssertions = referenceAssertions.filter(
+    (assertion, index, all) =>
+      all.findIndex((other) => other.rcv && other.rcv === assertion.rcv) === index ||
+      !assertion.rcv
+  )
+  referenceAssertions.sort(
+    (lhs, rhs) =>
+      CLINVAR_SIGNIFICANCE_ORDER[lhs.clinicalSignificance] -
+        CLINVAR_SIGNIFICANCE_ORDER[rhs.clinicalSignificance] ||
+      rhs.reviewStatus - lhs.reviewStatus
+  )
+
+  const start = location.positionVcf ?? location.start ?? 0
+  return {
+    release: '',
+    chromosome: clinvarChromosome(location.chr),
+    start,
+    stop: location.stop ?? start,
+    reference: location.referenceAlleleVcf ?? location.referenceAllele ?? '',
+    alternative: location.alternateAlleleVcf ?? location.alternateAllele ?? '',
+    vcv,
+    significanceText: String(aggregate?.description ?? ''),
+    referenceAssertions
+  } as ClinvarSeqvarRecord
+}
 
 /**
  * Helper class to convert `SeqvarInfoResult$Api` to `SeqvarInfoResult`.
@@ -295,15 +479,10 @@ class SeqvarInfoResult$Type {
       ucscConservation: Array.isArray(apiResult.ucsc_conservation)
         ? apiResult.ucsc_conservation.map((cons) => cons.records)
         : [],
-      // NB: upstream deliberately returns `undefined` when the annotation
-      // payload carries `records` (see the deployed bundle), so keep it.
-      clinvar:
-        apiResult.clinvar === null || apiResult.clinvar === undefined
-          ? undefined
-          : // @ts-ignore
-            apiResult.clinvar.records
-            ? undefined
-            : ClinvarSeqvarRecord.fromJson(apiResult.clinvar as JsonValue)
+      // annonars >= 0.34 returns the ClinVar payload as
+      // `{ records: [ExtractedVcvRecord, ...] }`; map it onto the card's
+      // `Record` shape instead of dropping it.
+      clinvar: clinvarSeqvarFromApi(apiResult.clinvar)
     }
   }
 }

@@ -38,7 +38,7 @@ const props = withDefaults(
               <th>Consequence</th>
               <th>HGVS.p</th>
               <th>HGVS.t</th>
-              <th>Exon/Intron</th>
+              <th>Transcript Rank</th>
             </tr>
           </thead>
           <tbody>
@@ -66,8 +66,8 @@ const props = withDefaults(
                   </v-chip>
                 </td>
                 <td>{{ oneTxCsq.consequences.join(', ') }}</td>
-                <td>{{ oneTxCsq.hgvsT }}</td>
                 <td>{{ oneTxCsq.hgvsP }}</td>
+                <td>{{ oneTxCsq.hgvsT }}</td>
                 <template v-if="oneTxCsq.rank">
                   <td>{{ oneTxCsq.rank!.rank ?? 0 }} / {{ oneTxCsq.rank!.total ?? 0 }}</td>
                 </template>

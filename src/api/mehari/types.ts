@@ -76,8 +76,10 @@ export enum SeqvarConsequence {
  * Interface for the rank as returned by API.
  */
 export interface Rank$Api {
-  /** The exon / intron number. */
-  rank: number
+  /** The exon / intron number (`ord` in mehari's serialisation). */
+  ord?: number
+  /** The exon / intron number (legacy field name). */
+  rank?: number
   /** The total number of exons / introns. */
   total: number
 }
@@ -99,7 +101,7 @@ class Rank$Type {
   /** Convert `Rank$Api` to `Rank`. */
   fromJson(json: Rank$Api): Rank {
     return {
-      rank: json.rank,
+      rank: json.ord ?? json.rank ?? 0,
       total: json.total
     }
   }

@@ -9,8 +9,42 @@ import { CLINICAL_SIGNIFICANCE_LABEL, REVIEW_STATUS_LABEL, REVIEW_STATUS_STARS }
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const props = defineProps<{
   /** ClinVar record from annonars */
-  clinvarRecord?: ClinvarRecord
+  clinvarRecord?: ClinvarRecordWithText
 }>()
+
+/** ClinVar record enriched with the original classification wording. */
+type ClinvarRecordWithText = ClinvarRecord & {
+  significanceText?: string
+  referenceAssertions: (ClinvarRecord['referenceAssertions'][number] & {
+    significanceText?: string
+  })[]
+}
+
+/** Display label for a significance, preferring ClinVar's own wording. */
+const significanceLabel = (significance: number, text?: string): string => {
+  if (significance === 0 && text) {
+    return text
+  }
+  const label =
+    CLINICAL_SIGNIFICANCE_LABEL[significance as keyof typeof CLINICAL_SIGNIFICANCE_LABEL]
+  return label ?? 'unknown'
+}
+
+/** Conditions of an RCV, without the trailing "not provided" filler. */
+const conditionLabel = (title: string): string => {
+  const parts = title.split(' AND ')
+  if (parts.length < 2) {
+    return title
+  }
+  return parts
+    .slice(1)
+    .join(' AND ')
+    .split('|')
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0 && part.toLowerCase() !== 'not provided')
+    .map((part) => part.split(';').join(', '))
+    .join('; ')
+}
 
 /** Convert VCV to number. */
 const vcvToNumber = (vcv: string): number => {
@@ -32,7 +66,11 @@ const expand = ref<boolean>(false)
         <v-col cols="1" class="font-weight-black"> Significance </v-col>
         <v-col cols="1" style="min-width: 100px; max-width: 100%" class="flex-grow-1 flex-shrink-0">
           {{
-            CLINICAL_SIGNIFICANCE_LABEL[clinvarRecord?.referenceAssertions[0]!.clinicalSignificance]
+            significanceLabel(
+              clinvarRecord?.referenceAssertions[0]!.clinicalSignificance,
+              clinvarRecord?.significanceText ??
+                clinvarRecord?.referenceAssertions[0]!.significanceText
+            )
           }}
         </v-col>
       </v-row>
@@ -95,10 +133,10 @@ const expand = ref<boolean>(false)
             <tbody>
               <tr v-for="assertion of clinvarRecord?.referenceAssertions" :key="assertion.rcv">
                 <td>
-                  {{ assertion.title.split('AND')[1] }}
+                  {{ conditionLabel(assertion.title) }}
                 </td>
                 <td>
-                  {{ CLINICAL_SIGNIFICANCE_LABEL[assertion.clinicalSignificance] }}
+                  {{ significanceLabel(assertion.clinicalSignificance, assertion.significanceText) }}
                 </td>
                 <td>
                   <span v-for="i of [1, 2, 3, 4, 5]" :key="i">

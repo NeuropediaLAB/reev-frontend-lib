@@ -63,6 +63,11 @@ export interface SpdiResult$Api {
   success: boolean
   /** The actual payload / SPDI representation of the variant. */
   value?: Spdi$Api
+  /**
+   * SPDI payload as returned by deployments that place the representation
+   * directly under a `spdi` key instead of the `value` wrapper.
+   */
+  spdi?: Spdi$Api
   /** Any error message. */
   message?: string
 }

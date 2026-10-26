@@ -68,7 +68,9 @@ export const useGeneInfoStore = defineStore('geneInfo', () => {
       }
 
       try {
-        geneClinvar.value = await annonarsClient.fetchGeneClinvarInfo(hgncIdQuery)
+        // `fetchGeneClinvarInfo` yields `null` when there is no ClinVar record;
+        // the store models "no data" as `undefined`.
+        geneClinvar.value = (await annonarsClient.fetchGeneClinvarInfo(hgncIdQuery)) ?? undefined
       } catch (e) {
         throw new Error(`No gene clinvar data found: ${e}`)
       }

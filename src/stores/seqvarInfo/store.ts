@@ -94,7 +94,8 @@ export const useSeqvarInfoStore = defineStore('seqvarInfo', () => {
               }
             }),
             annonarsClient.fetchGeneClinvarInfo(hgncId).then((data) => {
-              geneClinvar.value = data
+              // `null` (no ClinVar record) is modelled as `undefined` in the store.
+              geneClinvar.value = data ?? undefined
             }),
             vigunoClient.fetchHpoTermsForHgncId(hgncId).then((data) => {
               hpoTerms.value = data.result
