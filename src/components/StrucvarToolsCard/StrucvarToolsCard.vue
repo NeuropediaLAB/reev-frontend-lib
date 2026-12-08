@@ -100,16 +100,19 @@ const franklinLinkout = computed((): string => {
 
 /** Open the structvar locus in JBrowse 2 by passing a session spec in the URL. */
 const jumpToLocus = () => {
-  const chrPrefixed = props.strucvar?.chrom.startsWith('chr')
-    ? props.strucvar?.chrom
-    : `chr${props.strucvar?.chrom}`
-  const assembly = props.strucvar?.genomeBuild === 'grch38' ? 'hg38' : 'hg19'
+  if (!props.strucvar) {
+    return
+  }
+  const chrPrefixed = props.strucvar.chrom.startsWith('chr')
+    ? props.strucvar.chrom
+    : `chr${props.strucvar.chrom}`
+  const assembly = props.strucvar.genomeBuild === 'grch38' ? 'hg38' : 'hg19'
   const spec = {
     name: 'REEV',
     views: [
       {
         type: 'LinearGenomeView',
-        loc: `${chrPrefixed}:${props.strucvar?.start}..${props.strucvar?.stop}`,
+        loc: `${chrPrefixed}:${props.strucvar.start}..${svStop(props.strucvar)}`,
         assembly,
         tracks: [`${assembly}-refseq`]
       }
