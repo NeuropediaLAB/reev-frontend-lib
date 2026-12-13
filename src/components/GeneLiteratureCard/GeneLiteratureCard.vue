@@ -23,10 +23,13 @@ const props = withDefaults(
     geneInfo?: GeneInfoRecord
     /** Disable loading via `pubtatorStore` (e.g., for use in storybooks) */
     skipLoadViaStore?: boolean
+    /** Render minimized: body collapsed, expanded by clicking the title */
+    collapsible?: boolean
   }>(),
   {
     geneInfo: undefined,
-    skipLoadViaStore: false
+    skipLoadViaStore: false,
+    collapsible: false
   }
 )
 
@@ -41,6 +44,10 @@ const theme = useTheme()
 
 /** Show all results */
 const showAllResults = ref(false)
+/** Whether the body of a collapsible card is expanded. */
+const open = ref(!props.collapsible)
+/** HGNC symbol of the gene whose literature is currently loaded. */
+const loadedSymbol = ref<string | undefined>(undefined)
 
 /** The PubTator store. */
 const pubtatorStore = usePubtatorStore()
@@ -152,11 +159,23 @@ const loadPubTator = async () => {
   if (props.skipLoadViaStore) {
     return // data is set into store elsewhere, e.g., storybook
   }
+  // don't fetch while the card is rendered minimized
+  if (props.collapsible && !open.value) {
+    return
+  }
   try {
     await pubtatorStore.initialize(props.geneInfo?.hgnc?.symbol)
+    loadedSymbol.value = props.geneInfo?.hgnc?.symbol
   } catch (e) {
     emit('error', `Error loading PubTator 3 data: ${e}`)
     errorMessage.value = `Error loading PubTator 3 data: ${e}`
+  }
+}
+
+/** Toggle the body when the card is rendered collapsible. */
+const onTitleClick = () => {
+  if (props.collapsible) {
+    open.value = !open.value
   }
 }
 
@@ -225,7 +244,19 @@ const highlight = (text: string, annotations: Annotation[], baseOffset: number):
 // Load information on mount.
 onMounted(loadPubTator)
 // Load information when the gene symbol changes.
-watch(() => props.geneInfo?.hgnc?.symbol, loadPubTator)
+watch(
+  () => props.geneInfo?.hgnc?.symbol,
+  () => {
+    loadedSymbol.value = undefined
+    loadPubTator()
+  }
+)
+// Load the literature upon first expansion of a minimized card.
+watch(open, (isOpen) => {
+  if (isOpen && loadedSymbol.value !== props.geneInfo?.hgnc?.symbol) {
+    loadPubTator()
+  }
+})
 // Reload template when theme changes.
 watch(
   () => theme.global.current.value,
@@ -251,11 +282,21 @@ watch(
   <!-- otherwise, display actual card -->
   <template v-else>
     <v-card>
-      <v-card-title class="pb-0 pr-2">
+      <v-card-title
+        class="pb-0 pr-2"
+        :class="{ 'cursor-pointer': collapsible }"
+        :title="collapsible ? (open ? 'Hide' : 'Show') : undefined"
+        @click="onTitleClick"
+      >
         Literature
         <DocsLink anchor="literature" />
+        <v-icon v-if="collapsible" size="small" class="ml-2">
+          {{ open ? 'mdi-chevron-up' : 'mdi-chevron-down' }}
+        </v-icon>
       </v-card-title>
-      <v-card-subtitle class="text-overline"> Top results from PubTator 3 </v-card-subtitle>
+      <v-expand-x-transition>
+        <div v-if="open">
+          <v-card-subtitle class="text-overline"> Top results from PubTator 3 </v-card-subtitle>
       <v-card-text class="pt-3">
         <v-alert v-if="errorMessage" type="error" dismissible>
           {{ errorMessage }}
@@ -450,7 +491,9 @@ watch(
         >
           PubTator 3
         </v-btn>
-      </v-card-actions>
+        </v-card-actions>
+        </div>
+      </v-expand-x-transition>
     </v-card>
   </template>
 </template>
