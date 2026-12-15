@@ -8,7 +8,7 @@ import { type Strucvar } from '../../lib/genomicVars'
 import { roundIt } from '../../lib/utils'
 import { ResponseRecord as ClinvarSvRecord } from '../../pbs/annonars/clinvar/sv'
 import { AggregateClassificationSet } from '../../pbs/annonars/clinvar_data/clinvar_public'
-import DocsLink from '../DocsLink/DocsLink.vue'
+import CollapsibleCard from '../CollapsibleCard/CollapsibleCard.vue'
 import {
   AGGREGATE_GERMLINE_REVIEW_STATUS_LABEL,
   AGGREGATE_GERMLINE_REVIEW_STATUS_STARS,
@@ -86,11 +86,7 @@ const expanded = ref<string[]>([])
 </script>
 
 <template>
-  <v-card class="mt-3">
-    <v-card-title class="pb-0 pr-2">
-      ClinVar
-      <DocsLink anchor="doc-manual-strucvar-clinvar" />
-    </v-card-title>
+  <CollapsibleCard class="mt-3" title="ClinVar" docs-anchor="doc-manual-strucvar-clinvar">
     <v-card-subtitle class="text-overline"> Matching Variants in ClinVar </v-card-subtitle>
     <v-card-text>
       <v-data-table
@@ -491,5 +487,5 @@ const expanded = ref<string[]>([])
         Locus in ClinVar
       </v-btn>
     </v-card-actions>
-  </v-card>
+  </CollapsibleCard>
 </template>

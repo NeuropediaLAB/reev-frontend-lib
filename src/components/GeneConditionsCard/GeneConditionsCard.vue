@@ -13,7 +13,7 @@ import {
   Record as GeneInfoRecord,
   PanelAppRecord_ConfidenceLevel
 } from '../../pbs/annonars/genes/base'
-import DocsLink from '../DocsLink/DocsLink.vue'
+import CollapsibleCard from '../CollapsibleCard/CollapsibleCard.vue'
 
 /** This component's props. */
 const props = withDefaults(
@@ -245,11 +245,7 @@ const conditionsCols = computed<number>(() => {
 
   <!-- otherwise, display actual card -->
   <template v-else>
-    <v-card>
-      <v-card-title class="pb-0 pr-2">
-        Associated Conditions
-        <DocsLink anchor="associated-conditions" />
-      </v-card-title>
+    <CollapsibleCard title="Associated Conditions" docs-anchor="associated-conditions">
       <v-card-subtitle class="text-overline">
         Phenotypes and Disorders Associated with Gene
       </v-card-subtitle>
@@ -789,6 +785,6 @@ const conditionsCols = computed<number>(() => {
           <template v-if="isExpanded"> Less </template>
         </v-btn>
       </v-card-actions>
-    </v-card>
+    </CollapsibleCard>
   </template>
 </template>

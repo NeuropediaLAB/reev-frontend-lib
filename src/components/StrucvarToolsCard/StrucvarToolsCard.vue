@@ -3,7 +3,7 @@ import { computed } from 'vue'
 
 import { type Strucvar } from '../../lib/genomicVars'
 import { urlConfig } from '../../lib/urlConfig'
-import DocsLink from '../DocsLink/DocsLink.vue'
+import CollapsibleCard from '../CollapsibleCard/CollapsibleCard.vue'
 
 /** The component's props. */
 const props = defineProps<{
@@ -145,12 +145,7 @@ const resources = computed<Linkout[]>(() => {
 </script>
 
 <template>
-  <v-card class="mt-3">
-    <v-card-title class="pb-0 pr-2">
-      Variant Tools
-      <DocsLink anchor="clinvar-information" />
-    </v-card-title>
-
+  <CollapsibleCard class="mt-3" title="Variant Tools" docs-anchor="clinvar-information">
     <v-card-subtitle class="text-overline"> Genome Browsers </v-card-subtitle>
     <v-card-text>
       <v-btn
@@ -186,7 +181,7 @@ const resources = computed<Linkout[]>(() => {
     <v-card-actions>
       <v-btn prepend-icon="mdi-launch" @click.prevent="jumpToLocus()"> Jump in JBrowse </v-btn>
     </v-card-actions>
-  </v-card>
+  </CollapsibleCard>
 </template>
 
 <style scoped>

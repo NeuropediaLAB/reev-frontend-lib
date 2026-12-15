@@ -7,6 +7,7 @@ This includes the NCBI Summary display.
 import { computed, ref } from 'vue'
 
 import { Record as GeneInfoRecord } from '../../pbs/annonars/genes/base'
+import CollapsibleCard from '../CollapsibleCard/CollapsibleCard.vue'
 import DocsLink from '../DocsLink/DocsLink.vue'
 import AlternativeIdentifiers from './AlternativeIdentifiers.vue'
 import ExternalResources from './ExternalResources.vue'
@@ -67,11 +68,11 @@ const summaryText = computed<string>(() => {
 
   <!-- otherwise, display actual card -->
   <template v-else>
-    <v-card>
-      <v-card-title class="pb-0 pr-2">
+    <CollapsibleCard>
+      <template #title>
         {{ geneInfo?.hgnc?.symbol }}
         <DocsLink anchor="basic-information" />
-      </v-card-title>
+      </template>
       <v-card-subtitle class="text-overline"> Basic Information </v-card-subtitle>
       <v-card-text class="pt-3">
         <div class="pb-2">
@@ -215,6 +216,6 @@ const summaryText = computed<string>(() => {
           <template v-if="isExpanded"> Less </template>
         </v-btn>
       </v-card-actions>
-    </v-card>
+    </CollapsibleCard>
   </template>
 </template>

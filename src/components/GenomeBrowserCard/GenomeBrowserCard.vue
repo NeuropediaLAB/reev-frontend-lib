@@ -4,7 +4,7 @@ import igv from 'igv'
 import { onMounted, ref, watch } from 'vue'
 
 import type { GenomeBuild } from '../../lib/genomeBuilds'
-import DocsLink from '../DocsLink/DocsLink.vue'
+import CollapsibleCard from '../CollapsibleCard/CollapsibleCard.vue'
 import { publicTracks } from './constants'
 import { GenomeBrowser } from './types'
 
@@ -103,14 +103,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <v-card class="mt-3">
-    <v-card-title class="pb-0 pr-2">
-      Genome Browser
-      <DocsLink anchor="genome-browser" />
-    </v-card-title>
+  <CollapsibleCard class="mt-3" title="Genome Browser" docs-anchor="genome-browser">
     <v-card-text>
       <div ref="genomeBrowserDivRef" style="margin: 5px" />
     </v-card-text>
-  </v-card>
+  </CollapsibleCard>
 </template>
 ../../lib/GenomeBrowser.c

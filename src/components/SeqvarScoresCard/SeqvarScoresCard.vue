@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 
 import { SeqvarInfoResult } from '../../api/annonars/types'
 import { roundIt } from '../../lib/utils'
-import DocsLink from '../DocsLink/DocsLink.vue'
+import CollapsibleCard from '../CollapsibleCard/CollapsibleCard.vue'
 import ScoreDisplay from './ScoreDisplay.vue'
 import Conservation from './UcscConservation.vue'
 
@@ -125,10 +125,7 @@ const decodeMultiDbnsfp = (s: string): number | null => {
  * Decode a dbNSFP score, falling back to the CADD annotation payload when
  * dbNSFP does not carry the value (neuropedialab CADD service does).
  */
-const decodeWithCaddFallback = (
-  dbnsfpValue: unknown,
-  caddValue: unknown
-): number | null => {
+const decodeWithCaddFallback = (dbnsfpValue: unknown, caddValue: unknown): number | null => {
   const decoded = decodeMultiDbnsfp(dbnsfpValue as string)
   if (decoded !== null) {
     return decoded
@@ -192,11 +189,7 @@ const polyphenScore = computed((): number | null =>
 </script>
 
 <template>
-  <v-card>
-    <v-card-title class="pb-0 pr-2">
-      Scores
-      <DocsLink anchor="scores" />
-    </v-card-title>
+  <CollapsibleCard title="Scores" docs-anchor="scores">
     <v-card-subtitle class="text-overline"> Precomputed Sequence Variant Scores </v-card-subtitle>
     <v-card-text>
       <div v-if="props.varAnnos?.dbnsfp || props.varAnnos?.cadd">
@@ -933,7 +926,7 @@ const polyphenScore = computed((): number | null =>
     <v-card-text>
       <Conservation :var-annos="varAnnos" />
     </v-card-text>
-  </v-card>
+  </CollapsibleCard>
 </template>
 
 <style scoped>

@@ -8,7 +8,7 @@ components when necessary.
 <script setup lang="ts">
 import { SeqvarInfoResult } from '../../api/annonars/types'
 import { type Seqvar } from '../../lib/genomicVars'
-import DocsLink from '../DocsLink/DocsLink.vue'
+import CollapsibleCard from '../CollapsibleCard/CollapsibleCard.vue'
 import AutosomalFreqs from './AutosomalFreqs.vue'
 import MitochondrialFreqs from './MitochondrialFreqs.vue'
 import { isVariantMt } from './lib'
@@ -24,11 +24,7 @@ const props = defineProps<{
 </script>
 
 <template>
-  <v-card>
-    <v-card-title class="pb-0 pr-2">
-      Population Frequencies
-      <DocsLink anchor="population-frequencies" />
-    </v-card-title>
+  <CollapsibleCard title="Population Frequencies" docs-anchor="population-frequencies">
     <v-card-text>
       <MitochondrialFreqs
         v-if="isVariantMt(seqvar as Seqvar)"
@@ -46,5 +42,5 @@ const props = defineProps<{
         </v-row>
       </div>
     </v-card-text>
-  </v-card>
+  </CollapsibleCard>
 </template>

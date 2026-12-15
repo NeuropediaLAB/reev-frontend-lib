@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { SeqvarResultEntry } from '../../api/mehari/types'
-import DocsLink from '../DocsLink/DocsLink.vue'
+import CollapsibleCard from '../CollapsibleCard/CollapsibleCard.vue'
 
 /** This component's  */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -19,22 +19,14 @@ const props = withDefaults(
   <template v-if="!consequences?.length">
     <!-- no ENSG => display loader -->
     <!-- <v-skeleton-loader class="mt-3 mx-auto border" type="table" /> -->
-    <v-card>
-      <v-card-title class="pb-0 pr-2">
-        Consequences
-        <DocsLink anchor="consequences" />
-      </v-card-title>
+    <CollapsibleCard title="Consequences" docs-anchor="consequences">
       <v-card-text>
         <div class="text-muted text-center font-italic">No consequence data available.</div>
       </v-card-text>
-    </v-card>
+    </CollapsibleCard>
   </template>
   <template v-else>
-    <v-card>
-      <v-card-title class="pb-0 pr-2">
-        Consequences
-        <DocsLink anchor="consequences" />
-      </v-card-title>
+    <CollapsibleCard title="Consequences" docs-anchor="consequences">
       <v-card-subtitle class="text-overline">
         Variant Consequences on Overlapping Transcripts
       </v-card-subtitle>
@@ -93,6 +85,6 @@ const props = withDefaults(
           </tbody>
         </v-table>
       </v-card-text>
-    </v-card>
+    </CollapsibleCard>
   </template>
 </template>

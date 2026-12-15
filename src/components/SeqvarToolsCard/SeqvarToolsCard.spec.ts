@@ -45,7 +45,7 @@ describe.concurrent('SeqvarToolsCard', async () => {
     // assert:
     expect(wrapper.text()).toContain('Genome Browsers')
     expect(wrapper.text()).toContain('Other Resources')
-    expect(wrapper.text()).toContain('Local IGV')
+    expect(wrapper.text()).toContain('Jump in JBrowse')
     const launchIcons = wrapper.findAll('.mdi-launch')
     expect(launchIcons.length).toBe(9)
   })

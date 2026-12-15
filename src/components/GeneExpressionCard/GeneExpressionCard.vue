@@ -5,7 +5,7 @@
 import { computed, ref } from 'vue'
 
 import { GtexTissueRecord } from '../../pbs/annonars/genes/base'
-import DocsLink from '../DocsLink/DocsLink.vue'
+import CollapsibleCard from '../CollapsibleCard/CollapsibleCard.vue'
 import VegaPlot from '../VegaPlot/VegaPlot.vue'
 import { TISSUE_DETAILED_LABELS, TISSUE_LABELS } from './constants'
 
@@ -155,11 +155,7 @@ const vegaLayer = [
 
   <!-- otherwise, display actual card -->
   <template v-else>
-    <v-card>
-      <v-card-title class="pb-0 pr-2">
-        Expression
-        <DocsLink anchor="expression" />
-      </v-card-title>
+    <CollapsibleCard title="Expression" docs-anchor="expression">
       <v-card-subtitle class="text-overline">
         Tissue-Specific Gene Expression from GTeX
       </v-card-subtitle>
@@ -188,7 +184,7 @@ const vegaLayer = [
           GTeX Portal
         </v-btn>
       </v-card-actions>
-    </v-card>
+    </CollapsibleCard>
   </template>
 </template>
 ./constants

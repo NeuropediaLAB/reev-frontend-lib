@@ -1,3 +1,4 @@
+export { default as CollapsibleCard } from './CollapsibleCard/CollapsibleCard.vue'
 export { default as DocsLink } from './DocsLink/DocsLink.vue'
 export { default as GeneClinvarCard } from './GeneClinvarCard/GeneClinvarCard.vue'
 export { default as GeneConditionsCard } from './GeneConditionsCard/GeneConditionsCard.vue'

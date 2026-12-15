@@ -7,7 +7,7 @@ import type { GeneTranscriptEffects } from '../../api/mehari/types'
 import { type Strucvar } from '../../lib/genomicVars'
 import { Record as GeneInfoRecord } from '../../pbs/annonars/genes/base'
 import { StoreState } from '../../stores'
-import DocsLink from '../DocsLink/DocsLink.vue'
+import CollapsibleCard from '../CollapsibleCard/CollapsibleCard.vue'
 import GeneListEntry from './GeneListEntry.vue'
 
 /** This component's props. */
@@ -171,11 +171,7 @@ onMounted(() => selectFirst(props.storeState))
 </script>
 
 <template>
-  <v-card>
-    <v-card-title class="pb-0 pr-2">
-      Gene List
-      <DocsLink anchor="gene-list" />
-    </v-card-title>
+  <CollapsibleCard title="Gene List" docs-anchor="gene-list">
     <v-card-subtitle class="text-overline"> Overlapping and Contained Genes </v-card-subtitle>
     <v-card-text>
       <v-data-iterator
@@ -269,5 +265,5 @@ onMounted(() => selectFirst(props.storeState))
         </template>
       </v-data-iterator>
     </v-card-text>
-  </v-card>
+  </CollapsibleCard>
 </template>

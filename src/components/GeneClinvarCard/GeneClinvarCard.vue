@@ -7,6 +7,7 @@ import type { GenomeBuild } from '../../lib/genomeBuilds'
 import { ClinvarPerGeneRecord } from '../../pbs/annonars/clinvar/per_gene'
 import { Record as GeneInfoRecord } from '../../pbs/annonars/genes/base'
 import { Transcript } from '../../pbs/mehari/txs'
+import CollapsibleCard from '../CollapsibleCard/CollapsibleCard.vue'
 import DocsLink from '../DocsLink/DocsLink.vue'
 import ClinvarFreqPlot from './ClinvarFreqPlot.vue'
 import ClinvarImpact from './ClinvarImpact.vue'
@@ -27,8 +28,8 @@ const props = defineProps<{
 </script>
 
 <template>
-  <v-card>
-    <v-card-title class="pb-0 pr-2">
+  <CollapsibleCard>
+    <template #title>
       ClinVar Information
       <small>
         <a
@@ -39,7 +40,7 @@ const props = defineProps<{
         </a>
       </small>
       <DocsLink anchor="clinvar-information" />
-    </v-card-title>
+    </template>
     <v-card-text class="pt-0">
       <v-row no-gutters>
         <v-col cols="6">
@@ -58,5 +59,5 @@ const props = defineProps<{
         </v-col>
       </v-row>
     </v-card-text>
-  </v-card>
+  </CollapsibleCard>
 </template>

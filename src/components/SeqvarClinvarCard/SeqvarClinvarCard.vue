@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 
 import { ExtractedVcvRecordList } from '../../pbs/annonars/clinvar/minimal'
-import DocsLink from '../DocsLink/DocsLink.vue'
+import CollapsibleCard from '../CollapsibleCard/CollapsibleCard.vue'
 import GermlineClassification from './GermlineClassification.vue'
 import RcvRow from './RcvRow.vue'
 import SomaticClinicalImpact from './SomaticClinicalImpact.vue'
@@ -20,11 +20,7 @@ const expand = ref<boolean>(false)
 </script>
 
 <template>
-  <v-card v-if="clinvarRecords?.records?.length">
-    <v-card-title class="pb-0 pr-2">
-      ClinVar
-      <DocsLink anchor="clinvar" />
-    </v-card-title>
+  <CollapsibleCard v-if="clinvarRecords?.records?.length" title="ClinVar" docs-anchor="clinvar">
     <v-card-subtitle>
       <template
         v-for="clinvarRecord in clinvarRecords?.records ?? []"
@@ -120,13 +116,9 @@ const expand = ref<boolean>(false)
       <v-spacer />
       <v-btn :icon="expand ? 'mdi-chevron-up' : 'mdi-chevron-down'" @click="expand = !expand" />
     </v-card-actions>
-  </v-card>
+  </CollapsibleCard>
 
-  <v-card v-else variant="elevated">
-    <v-card-title class="pb-0 pr-2">
-      ClinVar
-      <DocsLink anchor="clinvar" />
-    </v-card-title>
+  <CollapsibleCard v-else variant="elevated" title="ClinVar" docs-anchor="clinvar">
     <v-card-text> Variant not present in local ClinVar copy. </v-card-text>
-  </v-card>
+  </CollapsibleCard>
 </template>

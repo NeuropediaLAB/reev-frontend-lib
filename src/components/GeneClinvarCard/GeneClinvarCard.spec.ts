@@ -54,7 +54,14 @@ describe.concurrent('GeneClinvarCard.vue', async () => {
     ) => {
       // arrange:
       const { wrapper } = await setupMountedComponents(
-        { component: GeneClinvarCard, shallow: true, stubs: { GeneClinvarCard: false } },
+        {
+          component: GeneClinvarCard,
+          shallow: true,
+          stubs: {
+            GeneClinvarCard: false,
+            CollapsibleCard: false
+          }
+        },
         {
           props: {
             clinvarPerGene,

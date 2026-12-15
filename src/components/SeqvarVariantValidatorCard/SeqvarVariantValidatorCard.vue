@@ -8,7 +8,7 @@ import {
   VariantValidatorClient
 } from '../../api/variantValidator'
 import { type Seqvar } from '../../lib/genomicVars'
-import DocsLink from '../DocsLink/DocsLink.vue'
+import CollapsibleCard from '../CollapsibleCard/CollapsibleCard.vue'
 
 enum VariantValidatorStates {
   Initial = 0,
@@ -86,11 +86,7 @@ const queryVariantValidatorApi = async () => {
   <template v-if="!seqvar">
     <v-skeleton-loader type="card" />
   </template>
-  <v-card v-else>
-    <v-card-title class="pb-0 pr-2">
-      Variant Validator
-      <DocsLink anchor="variant-validator" />
-    </v-card-title>
+  <CollapsibleCard v-else title="Variant Validator" docs-anchor="variant-validator">
     <v-card-subtitle class="text-overline">
       Retrieve Predictions from VariantValidator.org
     </v-card-subtitle>
@@ -198,7 +194,7 @@ const queryVariantValidatorApi = async () => {
         </v-btn>
       </div>
     </v-card-text>
-  </v-card>
+  </CollapsibleCard>
 </template>
 
 <style scoped>

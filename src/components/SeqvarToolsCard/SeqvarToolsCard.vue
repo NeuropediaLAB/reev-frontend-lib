@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import { SeqvarInfoResult } from '../../api/annonars/types'
 import { type Seqvar } from '../../lib/genomicVars'
 import { urlConfig } from '../../lib/urlConfig'
-import DocsLink from '../DocsLink/DocsLink.vue'
+import CollapsibleCard from '../CollapsibleCard/CollapsibleCard.vue'
 
 /** This component's props. */
 const props = defineProps<{
@@ -175,12 +175,7 @@ const resources = computed<Linkout[]>(() => {
     <v-skeleton-loader type="card" />
   </template>
   <template v-else>
-    <v-card>
-      <v-card-title class="pb-0 pr-2">
-        Variant Tools
-        <DocsLink anchor="variant-tools" />
-      </v-card-title>
-
+    <CollapsibleCard title="Variant Tools" docs-anchor="variant-tools">
       <v-card-subtitle class="text-overline"> Genome Browsers </v-card-subtitle>
       <v-card-text class="pt-3">
         <v-btn
@@ -216,6 +211,6 @@ const resources = computed<Linkout[]>(() => {
       <v-card-actions>
         <v-btn prepend-icon="mdi-launch" @click.prevent="jumpToLocus()"> Jump in JBrowse </v-btn>
       </v-card-actions>
-    </v-card>
+    </CollapsibleCard>
   </template>
 </template>

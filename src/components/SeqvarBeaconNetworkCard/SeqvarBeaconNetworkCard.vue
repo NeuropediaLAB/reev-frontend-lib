@@ -7,7 +7,7 @@ The query is performed using the `<iframe>` feature of `beacon-network.org`.
 import { ref } from 'vue'
 
 import { type Seqvar } from '../../lib/genomicVars'
-import DocsLink from '../DocsLink/DocsLink.vue'
+import CollapsibleCard from '../CollapsibleCard/CollapsibleCard.vue'
 
 /** This component's props. */
 const props = defineProps<{
@@ -38,11 +38,7 @@ const loadBeacon = () => {
 </script>
 
 <template>
-  <v-card>
-    <v-card-title class="pb-0 pr-2">
-      Beacon Network
-      <DocsLink anchor="variant-tools" />
-    </v-card-title>
+  <CollapsibleCard title="Beacon Network" docs-anchor="variant-tools">
     <v-card-subtitle class="text-overline">
       Lookup Variant in GA4GH Beacon Network
     </v-card-subtitle>
@@ -60,5 +56,5 @@ const loadBeacon = () => {
         Query Beacon Network
       </v-btn>
     </v-card-text>
-  </v-card>
+  </CollapsibleCard>
 </template>

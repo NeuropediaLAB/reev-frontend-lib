@@ -4,7 +4,7 @@
  */
 import { roundIt } from '../../lib/utils'
 import { Record as GeneInfoRecord } from '../../pbs/annonars/genes/base'
-import DocsLink from '../DocsLink/DocsLink.vue'
+import CollapsibleCard from '../CollapsibleCard/CollapsibleCard.vue'
 import { CLINGEN_DOSAGE_COLOR, CLINGEN_DOSAGE_LABELS_SHORT } from './constants'
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -20,11 +20,7 @@ const props = withDefaults(
 </script>
 
 <template>
-  <v-card>
-    <v-card-title class="pb-0 pr-2">
-      Gene Pathogenicity
-      <DocsLink anchor="gene-pathogenicity" />
-    </v-card-title>
+  <CollapsibleCard title="Gene Pathogenicity" docs-anchor="gene-pathogenicity">
     <v-card-subtitle class="text-overline">
       Intolerance Constraints and Annotations
     </v-card-subtitle>
@@ -235,5 +231,5 @@ const props = withDefaults(
         </v-row>
       </template>
     </v-card-text>
-  </v-card>
+  </CollapsibleCard>
 </template>
